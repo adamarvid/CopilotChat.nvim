@@ -57,7 +57,7 @@ end
 ---@return string
 local function github_device_flow(tag, client_id, scope)
   local function request_device_code()
-    local res = curl.post('https://github.com/login/device/code', {
+    local res = curl.post('https://husqvarnagroup.ghe.com/login/device/code', {
       body = {
         client_id = client_id,
         scope = scope,
@@ -72,7 +72,7 @@ local function github_device_flow(tag, client_id, scope)
   local function poll_for_token(device_code, interval)
     plenary_utils.sleep(interval * 1000)
 
-    local res = curl.post('https://github.com/login/oauth/access_token', {
+    local res = curl.post('https://husqvarnagroup.ghe.com/login/oauth/access_token', {
       json_response = true,
       body = {
         client_id = client_id,
@@ -157,7 +157,7 @@ local function get_github_copilot_token(tag)
         local parsed_data = utils.json_decode(file_data)
         if parsed_data then
           for key, value in pairs(parsed_data) do
-            if string.find(key, 'github.com') and value and value.oauth_token then
+            if string.find(key, 'husqvarnagroup.ghe.com') and value and value.oauth_token then
               return set_token(tag, value.oauth_token, false)
             end
           end
@@ -184,7 +184,7 @@ local function get_github_models_token(tag)
 
   -- loading token from gh cli if available
   if vim.fn.executable('gh') == 1 then
-    local result = utils.system({ 'gh', 'auth', 'token', '-h', 'github.com' })
+    local result = utils.system({ 'gh', 'auth', 'token', '-h', 'husqvarnagroup.ghe.com' })
     if result and result.code == 0 and result.stdout then
       local gh_token = vim.trim(result.stdout)
       if gh_token ~= '' and not gh_token:find('no oauth token') then
@@ -540,7 +540,7 @@ local M = {}
 
 M.copilot = {
   get_headers = function()
-    local response, err = curl.get('https://api.github.com/copilot_internal/v2/token', {
+    local response, err = curl.get('https://api.husqvarnagroup.ghe.com/copilot_internal/v2/token', {
       json_response = true,
       headers = {
         ['Authorization'] = 'Token ' .. get_github_copilot_token('github_copilot'),
@@ -569,7 +569,7 @@ M.copilot = {
   end,
 
   get_info = function()
-    local response, err = curl.get('https://api.github.com/copilot_internal/user', {
+    local response, err = curl.get('https://api.husqvarnagroup.ghe.com/copilot_internal/user', {
       json_response = true,
       headers = {
         ['Authorization'] = 'Token ' .. get_github_copilot_token('github_copilot'),
